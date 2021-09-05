@@ -13,4 +13,4 @@ save - saves any and all changes made, even adding said changes to boot up confi
 
 exit - exits configure mode.
 ### Linux/xUbuntu commands
-...
+cd - change directory. Must have path to the desired directory/location.
