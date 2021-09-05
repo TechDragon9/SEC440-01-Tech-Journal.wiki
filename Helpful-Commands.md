@@ -14,3 +14,7 @@ save - saves any and all changes made, even adding said changes to boot up confi
 exit - exits configure mode.
 ### Linux/xUbuntu commands
 cd - change directory. Must have path to the desired directory/location.
+
+ls - list files and documents in directory.
+
+man - manual. Loads the manual of a command to show and explain how command works and is used.
