@@ -30,3 +30,15 @@ This would actually allow google-authenticator to be found by web01. Once google
 
     auth     required    pam_google_authenticator.so nullok
 Nullok is temporary as it is used allow users that don't have two-factor authentication enabled to still use ssh. Given we have only one authorized user for ssh, this shouldn't pose any issues. Next modify the sshd_config file to have the line ChallengeResponseAuthentication set to yes instead of no. This should conclude setting up two factor authentication. Just test it by ssh to another machine (or sshing to web01) to check if two factor authentication is working properly.
+
+Now we have to make it so WAN can access http and ssh. This would be relatively easy if we were doing firewall rules. However, we aren't separating the zones of our network yet and thus have no real firewall rules in vyos1 to add or change. So instead we will being adding nat destination rules. These are very similar to nat source rules used earlier in Project 1, but with a slight difference in that we will be specifying the translation address to 10.0.17.100 (a fake IP address for 10.0.5.100 to pretend to be) and the use of inbound-interface rather than outbound-interface. Use the following commands:
+
+    set nat destination rule 10 description "Port Forwarding HTTP to 10.0.5.100"
+    set nat destination rule 10 destination port 80
+    set nat destination rule 10 inbound-interface eth1
+    set nat destination rule 10 protocol tcp
+    set nat destination rule 10 translation address 10.0.5.100
+    set nat destination rule 10 translation port 80
+This should allow xubuntu-wan to obtain http from 10.0.5.100, but disguises 10.0.5.100 as a member of the WAN network. This would work for SSH as well.
+
+Now we must set up vyos2. This should have the exact same setup as vyos1, so refer to the setup phase of vyos1. The only difference here should be that the IP addresses for vyos2 are 10.0.17.72 for WAN facing and 10.0.5.3 for LAN facing. Everything else should be a near carbon-copy of vyos1's set up.
