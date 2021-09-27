@@ -74,3 +74,17 @@ Now the final steps should be simple, going over to xubuntu-wan and setting the 
 Once the web browser settings are configured, it should be possible to use the proxy server to access web01 and web02. I very well could be wrong as I never used redundancy with Squid before and I have no idea if redundancy is possible with Squid (although it really should be possible). But we can't test it until a destination rule is made so that the proxy servers are actually seen. On vyos1 and vyos2, create a nat destination rule 30 to allow for proxy servers to be seen by the WAN network. In fact, one possible way that could result in redundancy is to create two identical rules, one for ha1 and ha2 on both vyos1 and vyos2. This way, one or the other server can be the proxy server in use based on which is active. Of course, it might not succeed unless you are using the virtual gateway as the point of access for the proxies (since vyos1 and vyos2 have different IPs).
 
 Coming to the end of Project 2, I have come to a few conclusions. One, apparently I'm not as good at redundancy as I thought as a quick test on 9/19/2021 proved to me that I have vyos1 working, but once its not working I can't get access to web01 through vyos2 despite having all the same configurations and access to the same singular virtual IP address. Two, Squid is probably not a good proxy server to use for redundancy as it only really works with web browsers (or so it seems to me) and doesn't even do its job that well given I don't have access to web01 through the web browser, but have access with the `curl` command in the terminal when vyos1 is active. Third, I really need to stop procrastinating toward these projects because I currently have very little of the project actually meeting the requirements (I have two proxy servers and two web servers with their own index page that introduces them, but that's it). It will take some time before I manage to have my network working as intended. When that happens, I'll add an addendum to the projects regarding corrections and fixes to the issues I've had now.
+
+**Addendum to Project 2**
+Once again I am correcting mistakes I have made in Project 2. The first main mistake being the use of Squid for the project. Do not use Squid. Squid is a web proxy software, but does not act as a load balancer, which is what Project 2 requires. Instead use a software system like HAProxy. I'm using [this](https://upcloud.com/community/tutorials/haproxy-load-balancer-ubuntu/) helpful guide to install and configure my HAProxy, which acts as both a proxy and load balancer. This will give me redundancy when finished compared to Squid, which could not become redundant. Installing HAProxy is easy, simply use the `apt install haproxy` command to install the service/software. Next, go to the /etc/haproxy/ directory and open the haproxy.cfg file to configure the load balancing function. At the bottom of the configuration file, write the following:
+
+    frontend http_front
+         bind *:80
+         stats uri /haproxy?stats
+         default_backend http_back
+    backend http_back
+         balance roundrobin
+         server web01 10.0.5.100:80 check
+         server web02 10.0.5.101:80 check
+
+This should define that if a server, such as our xubuntu-wan, tries to access a port 80 website that it will automatically send the request to our own webservers (web01 and web02). Now, all this does is set up HAProxy. This doesn't exactly give it the high-availability that we need.
