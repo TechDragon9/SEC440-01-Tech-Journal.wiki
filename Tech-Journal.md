@@ -102,3 +102,5 @@ Now you can enable keepalived using the following command: `systemctl enable --n
 
 ## Weeks 4+5 (Project 3)
 Project 3 is a group project in which we create a ransomware script that targets one of our machines (we chose our new mgmt machine) and then we create some sort of mitigation that would slow or stop the malicious code from running on our machine.
+
+[Mitigation Proof Video](https://drive.google.com/file/d/1GEoIdrKR0n2Z873HGoW82WGZyZEhRVZa/view?usp=sharing)
