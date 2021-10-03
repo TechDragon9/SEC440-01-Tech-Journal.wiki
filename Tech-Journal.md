@@ -92,7 +92,9 @@ This should define that if a server, such as our xubuntu-wan, tries to access a 
 
     sed -i 's/#net.ipv4.ip_forward=1/net.ipv4.ip_forward=1/' /etc/sysctl.conf
     echo "net.ipv4.ip_nonlocal_bind = 1" >> /etc/sysctl.conf
-Once done, you will need to restart sysctl by using the command `sysctl -p`, which should reload it and output what you had written to it. Next we'll go to the keepalived directory in the /etc/ directory. This is so we can create a configuration file for keepalived since it does not come with one by default. Create a file called keepalived.conf, which is the file that keepalived will look for when it is started. The configuration file for ha1, which is the primary proxy server, should look something like this:![](https://user-images.githubusercontent.com/70918727/135764761-94681530-1654-4d3e-9b51-a465061d5153.PNG)
+Once done, you will need to restart sysctl by using the command `sysctl -p`, which should reload it and output what you had written to it. Next we'll go to the keepalived directory in the /etc/ directory. This is so we can create a configuration file for keepalived since it does not come with one by default. Create a file called keepalived.conf, which is the file that keepalived will look for when it is started. The configuration file for ha1, which is the primary proxy server, should look something like this:
+
+![](https://user-images.githubusercontent.com/70918727/135764761-94681530-1654-4d3e-9b51-a465061d5153.PNG)
 
 The keepalived.conf file in ha2, which is the secondary proxy server, should look like this:![](https://user-images.githubusercontent.com/70918727/135764780-dbea4cb1-92ca-4ba2-a460-4a2ba3079dab.PNG)
 
