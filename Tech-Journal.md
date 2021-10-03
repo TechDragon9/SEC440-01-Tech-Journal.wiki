@@ -97,4 +97,6 @@ Once keepalived is installed, you may need to create an upstart script. This is 
     stop on runlevel [!2345]
     respawn
     exec /usr/local/sbin/keepalived --dont-fork
-Next create a directory in /etc/ called keepalived using the `mkdir keepalived` command while in the /etc/ directory. Before continuing, make sure you have the /etc/init.d/keepalived.conf file in both ha1 and ha2 and that they both have the /etc/keepalived directory. This is because the keepalived configuration file kept in /etc/keepalived/ directory will be different between the primary proxy and secondary proxy. We will start with ha1 as the primary. The keepalived.conf in the /etc/keepalived/ directory will look roughly like this
+Next create a directory in /etc/ called keepalived using the `mkdir keepalived` command while in the /etc/ directory. Before continuing, make sure you have the /etc/init.d/keepalived.conf file in both ha1 and ha2 and that they both have the /etc/keepalived directory. This is because the keepalived configuration file kept in /etc/keepalived/ directory will be different between the primary proxy and secondary proxy. We will start with ha1 as the primary. The keepalived.conf in the /etc/keepalived/ directory will look roughly like this: ![](https://user-images.githubusercontent.com/70918727/135737247-dae6021b-47bc-4968-a6ed-e0908edd1ed0.PNG)
+
+Next, move onto ha2 to configure it's keepalived file. This file will look similar to the primary proxy configuration file, but with slight differences.
