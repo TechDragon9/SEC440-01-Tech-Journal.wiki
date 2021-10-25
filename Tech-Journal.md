@@ -146,12 +146,13 @@ Once you have made sure you can log in as the repslave user on the different dat
     show tables in reptest;
 This will create a test database. Now go into the other databases and use the commands `show databases;` and `show tables in reptest;`. If replication is working properly, each database should have the database reptest with the same table inside reptest. As such, we now have a form of redundancy for the databases. It isn't perfect, but if one or two of the databases goes down, the last one should be able to send changes/updates to the other databases once they come back online by a circular round-robin style replication. This does mean though that U2's database will not update unless U1's database is active/connected. But we aren't done yet. We now need a virtual IP address that each database or virtual machine can access so that when we make a redundant web application, it can use the virtual IP instead of sticking to one of the databases (since if that one database goes down, then the databases loss redundancy because the web application loses access to the databases). This can be achieved in a few different ways. The easy way is to connect the databases to our HAProxy boxes by opening up a new port on those boxes that are aware of our database machines. So, lets go into our ha1 and ha2 boxes and add a new line to the /etc/haproxy/haproxy.cfg file. The new line should look something vaguely like this:
 
-    listen mysql-cluster
+    frontend mysql_database
         bind 10.0.6.20:3306
-        mode tcp
-        option mysql-check user aaron
+        default_backend mysql_cluster
+    backend mysql_cluster
         balance roundrobin
+        mode tcp
         server u1-aaron 10.0.5.10:3306 check
         server u2-aaron 10.0.5.20:3306 check
         server u3-aaron 10.0.5.30:3306 check
-Once these lines are added at the end of the haproxy.cfg file, restart haproxy services. Now, if you try to check the status of haproxy services, you will find several errors. These errors are related to a single issue, haproxy on ha1 and ha2 can't see/access the databases on u1, u2, and u3. There should be a fix for this.
+Once these lines are added at the end of the haproxy.cfg file, there is one last thing to add/change in the configuration file before you restart haproxy services. You need to alter the default mode from http to tcp, otherwise the configuration will refuse to work as it believes it has a fatal error. We won't worry about the sudden loss of access to web01 or web02 since these will be updated to use a web application which should be using tcp instead of http as the default protocol. Once the mode is changed to tcp under the default section of the haproxy.cfg file, save the changes and restart haproxy. Now we should have redundant access to the databases regardless if one goes down or not. Now to test this redundancy before we move on to adding a web application.
