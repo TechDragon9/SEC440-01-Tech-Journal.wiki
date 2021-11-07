@@ -171,4 +171,27 @@ Now we need to install Wireguard, which will help give a secure connection betwe
     wg set wg0 private-key privatekey
     wg set wg0 listen-port 51900
     ip link set wg0 up
-Then on xubuntu-lan, repeat these commands but make sure the address is 10.0.101.2. Then we will configure
+Then on xubuntu-lan, repeat these commands but make sure the address is 10.0.101.2. Then we will configure the peer-to-peer portion of the connection. On xubuntu-lan, copy the public key and then paste the key in the following command on aws: `wg set wg0 peer <xubuntu-lan public key> allowed-ips 10.0.101.2/32 endpoint 10.0.5.6:51900`. We then repeat these steps, copying aws's public key and pasting it on xubuntu-lan in the following command: `wg set wg0 peer <aws public key> allowed-ips 10.0.101.1/32 endpoint ec2-x-x-x-x.compute-1.amazonaws.com:51900`. Next we will need to create inbound rules on AWS to allow for this connection. To do this, go to the AWS console where the aws virtual machine is kept. Next, select the machine and go to the security tag. Then click on the current security group available (launch-wizard-1), and in the menu that pops up, there should be a section for inbound rules with a button to edit inbound rules. This will allow you to enter in a new rule specifically for the connection between aws and xubuntu. Make sure the type of protocol used is Custom UDP with the port range being set to 51900. The source and IP/subnet don't really matter, so you can leave those as 0.0.0.0/0 for the time being. Save this new rule and perhaps name it Wireguard Peer so that is can be distinguished from other inbound rules in the future.
+
+Next, we will want to go back to xubuntu. This is where we actually save the configurations done to wg0 for wireguard. We do this with the `wg showconf wg0 | tee /etc/wireguard/wg0.conf` command on both aws and xubuntu (you can do this while ssh to aws from xubuntu to do both from the same machine). Keep in mind you can only access /etc/wireguard/ as the root user. Next, check the new wg0.conf file. You'll notice that the addresses and maybe even the keys you saved earlier are not in the file. So its time to fix them. Edit the file to look something like this for aws:
+
+    [Interface]
+    ListenPort = 51900
+    PrivateKey = X (or hidden)
+    Address = 10.0.101.1
+    [Peer]
+    PublicKey = y
+    AllowedIPs = 10.0.101.2/32
+    Endpoint = 10.0.5.6:51900
+And look something like this for xubuntu-lan:
+
+    [Interface]
+    ListenPort = 51900
+    PrivateKey = X (or hidden)
+    Address = 10.0.101.2
+    [Peer]
+    PublicKey = y
+    AllowedIPs = 10.0.101.1/32
+    Endpoint = ec2-x-x-x-x.compute-1.amazonaws.com:51900
+    PersistantKeepAlive = 25
+Once these files are complete, its time to test them. But first, you may want to restart wireguard on both machines. Simply use the commands `wg-quick down wg0` and `wg-quick up wg0`. This is because you altered the configuration files for wireguard and thus the connection needs to be updated (which only happens when the link is taken down and brought back up). Once that command is done on both aws and xubuntu, you should be able to ping the two machines and ssh to the other machine using their wireguard IP address.
