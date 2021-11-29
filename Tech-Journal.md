@@ -229,8 +229,10 @@ The source code used is put into a file called app.py in the source folder withi
 
 To get this code to work another file had to be made to hold the credentials used for the log in. The credential codes are placed in a file called creds.json, which is also stored in the source directory. The code looks like this:
 
-    client_id = "<your client key>"
-    client_secret = "<your client secret>"
-    authorization_base_url = 'https://github.com/login/oauth/authorize'
-    token_url = 'https://github.com/login/oauth/access_token'
-This is just an example as you will want to have your own client key and client secret replace the sample id and secret.
+    {
+        "client_id": "<your client key>",
+        "client_secret": "<your client secret>",
+        "authorization_base_url": "https://github.com/login/oauth/authorize",
+        "token_url": "https://github.com/login/oauth/access_token"
+    }
+This is just an example as you will want to have your own client key and client secret replace the sample id and secret. Once you have the code and placed your own client ID and client secret in the creds.json file, it is time to test the application before trying to push it to ec2 on AWS. You can run the application by using the command `python app.py`, which should run the app.py script. Assuming you are in the oauth-lab directory and not the source directory, the command should still work if your use `source/app.py` in the command as you are giving a path to the script. But to be safe, I suggest running the command in the source directory. Of course, also make sure to double check that you spelled the variables correctly in the code or else you'll get an error (like I did the first time I tried using the code). Once the code runs successfully, you should be able to go to the url (https://127.0.0.1:5000/) to access your own GitHub from your machine even if you aren't logged into GitHub. Since we have this successfully working on our local machine, we can send our code to GitHub and pull it on our AWS machine. Or just send the files directly to AWS using Wireguard, but we will be needing to put the files on the GitHub. But before that, we need to make a .gitignore file. The purpose of the .gitignore file is to make sure files we don't want to go to our GitHub doesn't accidentally get sent to the GitHub. Such files include our virtual environment (venv), the python cache (_pycache_/), and of course our credentails (creds.json). Once this file is made and placed in the oauth-lab directory, we should be able to send the files to GitHub. To do this, clone your repository onto the machine using the command `git clone <GitHub repo url>`, making sure to use your own GitHub repository url. Then, copy your directory with the command `cp -R oauth-lab/ SEC440-01-Tech-Journal/` and finally add, commit and push the changes to the repo using `git add oauth/lab/`, `git commit -m "Added Files for Federated ID Lab"`, and `git push origin master` commands.
