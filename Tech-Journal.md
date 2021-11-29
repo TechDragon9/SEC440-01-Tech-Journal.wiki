@@ -222,4 +222,15 @@ First step to the code is to first install Flask on our machine. This is because
     Flask-Login==0.4.1
 Once the file has this information and is saved, create an empty source directory and run the command `pip3 install -r requirements.txt`. If everything runs smoothly, it should build and install Flask. Now we can move onto the source code for our OAuth!
 
-The source code used is put into a file called app.py in the source folder within the venv oauth-lab directory. The code I used looks something like the images posted here(insert images)
+The source code used is put into a file called app.py in the source folder within the venv oauth-lab directory. The code I used looks something like the images below:
+
+![](https://user-images.githubusercontent.com/70918727/143900815-a6fdd0a9-cbcc-403c-bb03-703cfbad0816.PNG)
+![](https://user-images.githubusercontent.com/70918727/143900823-14df3fb3-773d-4d74-9889-e30ad5f9a776.PNG)
+
+To get this code to work another file had to be made to hold the credentials used for the log in. The credential codes are placed in a file called creds.json, which is also stored in the source directory. The code looks like this:
+
+    client_id = "<your client key>"
+    client_secret = "<your client secret>"
+    authorization_base_url = 'https://github.com/login/oauth/authorize'
+    token_url = 'https://github.com/login/oauth/access_token'
+This is just an example as you will want to have your own client key and client secret replace the sample id and secret.
