@@ -221,3 +221,5 @@ First step to the code is to first install Flask on our machine. This is because
     pyOpenSSL==19.0.0
     Flask-Login==0.4.1
 Once the file has this information and is saved, create an empty source directory and run the command `pip3 install -r requirements.txt`. If everything runs smoothly, it should build and install Flask. Now we can move onto the source code for our OAuth!
+
+The source code used is put into a file called app.py in the source folder within the venv oauth-lab directory. The code I used looks something like the images posted here(insert images)
